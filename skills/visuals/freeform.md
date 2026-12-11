@@ -1,9 +1,8 @@
 # Freeform
 
 A **freeform** shape is one you compose for this claim when no recipe in the table fits it,
-or when a recipe would say it flatter than a custom layout. Mock the UI region that
-changed, put a big number beside the flow that caused it, set three cards in a row with
-arrows, or draw an inline `<svg>`. The checks in SKILL.md step 4 still decide whether it
+or when a recipe would say it flatter than a custom layout. Put a big number beside the
+flow that caused it, set three cards in a row with arrows, or draw an inline `<svg>`. The checks in SKILL.md step 4 still decide whether it
 passes.
 
 ## Palette
@@ -55,7 +54,6 @@ with these freely.
   <span class="arrow">→</span>
   <div class="box c-green"><b>After</b><span class="big">4 s</span>card error shown</div>
 </div>
-<div class="callout good">The user sees the card error at once and can try another card.</div>
 </div>
 ```
 

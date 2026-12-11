@@ -1,4 +1,4 @@
-// Draws the frame's Mermaid diagrams, Vega-Lite charts and pin dims in frame.css colours, then fails the render when anything runs off its box or the panel is off centre. gh-attach shot waits on window.rendered.
+// Draws the frame's Mermaid diagrams, Vega-Lite charts and pin dims in frame.css colours, then fails the render when anything runs off its box, the panel is off centre, or the frame holds too many words. gh-attach shot waits on window.rendered.
 window.rendered = (async () => {
   const css = getComputedStyle(document.documentElement);
   const color = (name) => css.getPropertyValue(name).trim();
@@ -172,6 +172,48 @@ window.rendered = (async () => {
     });
   }
 
+  // Words outside the h1, Mermaid and Vega-Lite: a label is a few words, the frame a picture.
+  const MAX_WORDS = 25;
+  const MAX_LABEL_WORDS = 8;
+  function wordy() {
+    const counts = new Map();
+    let total = 0;
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+    );
+    while (walker.nextNode()) {
+      const parent = walker.currentNode.parentElement;
+      if (parent.closest("h1, .mermaid, .chart, script, style")) continue;
+      if (!parent.checkVisibility({ visibilityProperty: true })) continue;
+      const words = walker.currentNode.textContent
+        .split(/\s+/)
+        .filter((w) => /\p{L}/u.test(w)).length;
+      if (!words) continue;
+      total += words;
+      let label = parent;
+      while (
+        label.parentElement !== document.body &&
+        getComputedStyle(label).display === "inline"
+      )
+        label = label.parentElement;
+      counts.set(label, (counts.get(label) ?? 0) + words);
+    }
+    const name = (el) =>
+      `<${el.tagName.toLowerCase()}> "${el.textContent.trim().replace(/\s+/g, " ").slice(0, 40)}"`;
+    const ranked = [...counts].sort((a, b) => b[1] - a[1]);
+    const found = ranked
+      .filter(([, n]) => n > MAX_LABEL_WORDS)
+      .map(
+        ([el, n]) => `${name(el)} holds ${n} words, over ${MAX_LABEL_WORDS}`,
+      );
+    if (total > MAX_WORDS)
+      found.push(
+        `the frame holds ${total} words outside the h1, over ${MAX_WORDS}; the wordiest is ${name(ranked[0][0])}`,
+      );
+    return found;
+  }
+
   // One shared dim per pin, so a second ring doesn't darken the first.
   function dimPins() {
     for (const pin of document.querySelectorAll(".pin")) {
@@ -202,6 +244,11 @@ window.rendered = (async () => {
     );
   const skewed = offCentre();
   if (skewed.length) throw new Error(`${skewed.join("; ")}.`);
+  const crowded = wordy();
+  if (crowded.length)
+    throw new Error(
+      `${crowded.join("; ")}. Cut labels to noun phrases, drop the caption or notes, and leave prose to the post.`,
+    );
   // gh-attach shot writes this into the PNG's Title, so a checker can tell a frame from a raw shot.
   window.claim = (document.querySelector("h1")?.textContent ?? "")
     .trim()
