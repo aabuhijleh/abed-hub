@@ -2,7 +2,7 @@
 name: visuals
 description: >-
   Draw the image that proves a claim at a glance: a screenshot ringed on the point, a
-  diagram, or a chart. Use when a PR change needs a before/after, a finding needs its
+  diagram, or a chart. Use when a visible PR change needs its before/after, a finding needs its
   cause shown, a system or flow needs explaining, or a result is in numbers.
 license: MIT
 allowed-tools: Bash(playwright-cli:*), Bash(gh-attach shot:*), Bash(printf:*), Bash(cat:*), Bash(cp:*), Bash(sed:*), Bash(mkdir:*), Bash(python3 -m http.server:*), Bash(magick identify:*), Bash(gh pr view:*), Bash(git fetch:*), Bash(git worktree:*)
@@ -43,6 +43,13 @@ Done when every field is filled and every value in Data names its source.
 
 ## 2. Pick the shape
 
+A change the user can see is proven by **screenshots of the real app**: a before and an
+after, cropped to the change, as [screenshots.md](screenshots.md) shows. That is the default
+subject, and this skill only crops and rings it. Everything else a PR proves stays text in
+the PR body: a ```` ```diff ```` block for docs, copy or config, and command output, logs,
+test runs and case tables as text. A dependency bump and a rename get nothing. The other
+shapes serve a finding, an explainer or a result.
+
 | The claim is about…                        | Shape                       | In                               |
 | ------------------------------------------ | --------------------------- | -------------------------------- |
 | how the UI looks or changed                | screenshot, ringed if busy  | [screenshots.md](screenshots.md) |
@@ -71,9 +78,6 @@ Read the file for your shape and use its example as a start, not a cage. Bend a 
 combine two, or go freeform when that proves the claim more vividly: a mock of the UI
 region, a big number beside its cause, cards joined by arrows, an inline SVG. Draw each
 claim once: a flow and a table of the same change say it twice.
-
-A change to docs, copy or config goes in as a ```` ```diff ```` block, and command output
-or a test run as text. Those, a dependency bump and a rename get no image.
 
 ## 3. Build and render
 
@@ -120,7 +124,8 @@ What goes on the image:
 
 - **The headline is the claim** in about 12 plain words a stranger repeats after one
   read: the reader's words from the UI, the ticket or the thread, and a concrete number or
-  cause.
+  cause. Write it in ASD-STE100 Simplified Technical English before the first render, and
+  keep it across re-renders unless a step 4 check fails on it.
 - **A mark on each part of the claim, and on nothing else.** A claim with a cause and an
   effect marks both, such as the figure clicked and the row it selects.
 - **Bright fills on white, by meaning.** The palette in [freeform.md](freeform.md#palette)
@@ -131,20 +136,17 @@ What goes on the image:
 - **The product's own icon for each UI state it names,** in the headline, labels and
   table cells: the tick, badge or glyph the reader sees on screen, copied as
   [screenshots.md](screenshots.md#the-products-icons) says.
-- **Labels of a few words.** A side gets one `.note` line only when the picture can't say
-  it.
-- **An optional caption, when the claim needs qualifying.** A `<p>` last in the panel,
-  under any shape, is the caption: the period, what is left out, the source, a breakdown too fine
-  to draw ("Billing: 820 refunds and 420 invoice questions"). Up to two lines, and none
-  when the headline and shape say it all. A number the claim rests on goes in the shape,
-  and the caption adds what the shape can't hold. The chart's legend names its colours.
-- **Words in ASD-STE100 Simplified Technical English.** Write the headline, labels and
-  caption in STE before the first render. Re-renders keep the words unless a step 4 check
-  fails on them.
+- **A text budget of 20 words outside the headline**, counting the kicker, tags, labels,
+  notes and caption together. Each label is a noun phrase of up to 4 words in the UI's own
+  words: "Awaiting payment", "41 min lag". Spend the budget on labels first. A side's
+  `.note`, and a caption (a `<p>` last in the panel: the period, what is left out, the
+  source), each get one phrase, and only when the picture can't say it. A number the claim
+  rests on goes in the shape, and the explaining goes in the post that carries the image.
 
 `render.js` draws Mermaid diagrams and Vega-Lite charts in the frame's style, then checks
 the fit. `gh-attach shot` waits for it, and fails when anything runs off the panel or out
-of its stat card, naming the element and by how much. Fix the frame (shorter labels, fewer
+of its stat card, naming the element and by how much, or when the frame holds too many
+words (step 4). Fix the frame (shorter labels, fewer
 cards or bars, another shape) and render again.
 
 Leave the width of the body and the panel to `frame.css`. `shot` keeps its 948px page, so
@@ -160,10 +162,14 @@ these hold:
   on it matches Data. Each part of the claim has its mark, and nothing else pulls the eye.
 - **Makes sense:** the shape suits the claim (numbers as bars or a stat, not a table of
   them). Every label is readable and whole, nothing overlaps or runs off the panel, rows
-  and sides line up, the panel has equal space on its left and right, and a stranger to
-  the codebase knows every term. Each stat card holds
+  and sides line up, and the panel has equal space on its left and right. Every term is the
+  UI's word: swap a code term for it, and add no line to define it. Each stat card holds
   one value under a one-line label. Every UI state it names shows the product's icon, or
   an emoji when the product has none.
+- **Reads at a glance:** the text budget from step 3 holds. `render.js` enforces a ceiling
+  on it: the render fails when the frame holds more than 25 words outside the `h1`, Mermaid
+  and Vega-Lite, or one element holds more than 8, and the error names the element. Cut
+  that element to a noun phrase, or delete it.
 - **The headline reads clearly:** one read, no function names, the number or cause in it.
   Its period matches the chart's: "in 5 days" over 5 columns, a partial day dropped or
   named.
@@ -177,8 +183,13 @@ have shown.
 
 ## 5. Hand back
 
-Return each PNG's path with its claim as the alt text. Order them so the **lead image**
-comes first: the one whose claim answers the question as asked. When the question asks for
+Return each PNG's path with its claim as the alt text.
+
+**For a PR**, hand back one image per visible change, and nothing else. Text, logs, tables
+and terminal output stay text in the PR body. Call the Skill tool with `gh-attach` and put
+each image under `## Evidence`.
+
+**For an answer to a question**, order the images so the **lead image** comes first: the one whose claim answers the question as asked. When the question asks for
 a number, the lead image's headline and a stat card carry that number, and the finding
 about it (the day it dropped) goes under the card in the same panel. More cards sit beside
 it when the answer rests on them, such as the parts of the total. Draw the other findings
@@ -186,8 +197,6 @@ the answer mentions too. One about that number, such as a drop against the days 
 shown as a delta, goes under its card. One about something else, such as a source that
 stopped, gets its own image after the lead. Add a summary image (a stat card, or a box
 diagram with every cause marked) only when no single finding answers it.
-
-For a PR, call the Skill tool with `gh-attach` and put each image under `## Evidence`.
 
 ## Gotchas
 

@@ -132,15 +132,15 @@ the panel. End with one `.axis` row.
 <div class="panel">
 <div class="side before"><span class="tag">Before</span>
   <div class="time" style="--span:210">
-    <i>Browser</i><div class="rail"><span style="--at:0;--to:60">One request, waiting</span><span class="fail" style="--at:62">Network error</span></div>
-    <i>Server</i><div class="rail"><span style="--at:0;--to:198">Import finishes, nobody listening</span></div>
-    <div class="cut" style="--at:60"><b>Proxy drops idle requests at 60 s</b></div>
+    <i>Browser</i><div class="rail"><span style="--at:0;--to:60">Waiting</span><span class="fail" style="--at:62">Network error</span></div>
+    <i>Server</i><div class="rail"><span style="--at:0;--to:198">Import</span></div>
+    <div class="cut" style="--at:60"><b>Proxy cut</b></div>
   </div></div>
 <div class="side after"><span class="tag">After</span>
   <div class="time" style="--span:210">
-    <i>Browser</i><div class="rail"><span class="wait" style="--at:0;--to:190">Polls every 5 s</span><span class="win end" style="--at:210">Done</span></div>
-    <i>Server</i><div class="rail"><span style="--at:0;--to:198">Import runs as a job</span></div>
-    <div class="cut" style="--at:60"><b>Proxy limit, no longer hit</b></div>
+    <i>Browser</i><div class="rail"><span class="wait" style="--at:0;--to:190">Polling</span><span class="win end" style="--at:210">Done</span></div>
+    <i>Server</i><div class="rail"><span style="--at:0;--to:198">Import job</span></div>
+    <div class="cut" style="--at:60"><b>Proxy cut, not hit</b></div>
   </div></div>
 <div class="time" style="--span:210"><span></span><div class="axis"><span style="--at:0">0</span><span style="--at:60">1 min</span><span style="--at:120">2 min</span><span style="--at:180">3 min</span></div></div>
 </div>
@@ -166,11 +166,10 @@ is missing, and a `<small>` inside a cell explains it.
 A rule that treats cases differently. Cases down the side, a `before` and an `after` column,
 and a `tfoot` total when a count proves the fix. Mark only the cells that change.
 
-When the rule decides which state the UI shows, list every case the code tells apart, one
-row each, with an unchanged case first as the anchor. A short example under each case
-(`<small>310 = 310 + blank</small>`) makes it concrete. Each cell holds the state's
-[icon](screenshots.md#the-products-icons), and a state the UI draws as nothing gets the
-words for it in `<small>`.
+An image table holds at most 5 rows: an unchanged case first as the anchor, then the cases
+the claim is about. The full table, one row per case the code tells apart, goes in the PR
+body as markdown. Each cell holds the state's [icon](screenshots.md#the-products-icons),
+and a state the UI draws as nothing gets a word or two for it.
 
 ```html
 <h1>Renewals are charged the first-year price again</h1>

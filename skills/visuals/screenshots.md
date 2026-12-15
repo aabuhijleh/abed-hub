@@ -22,9 +22,9 @@ about; call the Skill tool with `playwright-cli` for the commands. For a before/
 shoot the same selector, viewport and theme twice: before on the base branch first, then
 after on the PR's branch, as SKILL.md step 3 says.
 
-When there is no running app, or the state is hard to reach, start the dev server, or
-write the page as HTML with mock data in the job folder and serve it, since
-`playwright-cli` refuses `file:` URLs:
+A change's before and after are shots of the real app: when it is not running, start its
+dev server. A finding or an explainer about a state the app can't reach may use a page of
+HTML with mock data in the job folder, served, since `playwright-cli` refuses `file:` URLs:
 
 ```bash
 cd /tmp/visuals/<slug> && python3 -m http.server 8765   # run in the background

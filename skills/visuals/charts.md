@@ -243,7 +243,7 @@ ink stroke.
   ]
 }
 </script>
-<p>Tickets opened Sep 1 to Sep 30, spam left out. Billing: 820 refunds and 420 invoice questions.</p>
+<p>Sep 1–30, spam excluded</p>
 </div>
 ```
 

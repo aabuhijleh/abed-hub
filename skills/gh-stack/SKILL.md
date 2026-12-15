@@ -1,10 +1,9 @@
 ---
 name: gh-stack
 description: >-
-  Work with stacked pull requests through the `gh stack` extension: find a PR's stack,
-  report and update what is stale, read each layer's checks, resolve conflicts, approve the
-  stack, add a PR on top, split work into a stack, merge. Use whenever a PR or branch's base
-  is not trunk, or for "stack", "PR on top of", "restack", "approve the stack".
+  Stacked pull requests through the `gh stack` extension. Use whenever a PR or branch's
+  base is not trunk, or for "stack", "PR on top of", "restack", "split into a stack",
+  "approve the stack".
 license: MIT
 allowed-tools: Bash(bash *gh-stack/status.sh*), Bash(bash *gh-stack/approve.sh*), Bash(bash *gh-stack/watch.sh*), Bash(gh stack view:*), Bash(gh stack init:*), Bash(gh stack add:*), Bash(gh stack submit:*), Bash(gh stack sync:*), Bash(gh stack rebase:*), Bash(gh stack push:*), Bash(gh stack link:*), Bash(gh stack checkout:*), Bash(gh stack up:*), Bash(gh stack down:*), Bash(gh stack top:*), Bash(gh stack bottom:*), Bash(gh stack trunk:*), Bash(gh pr view:*), Bash(gh pr checks:*), Bash(gh pr edit:*), Bash(gh run rerun:*), Bash(git status:*), Bash(git log:*), Bash(git add:*)
 ---

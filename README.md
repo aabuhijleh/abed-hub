@@ -39,9 +39,11 @@ split the work. `visuals` draws one image per claim, such as "Checkout errors tr
 after the 14:02 deploy". The image is a screenshot ringed on the point, a diagram (flow,
 sequence, box, tree, timeline), or a chart (stat card, bars, columns, pie, line with an
 event marker, matrix, funnel, record diff). It suits a PR's before and after, or an
-answer, a Slack or Jira post, or a doc. The render fails when a label or bar runs off the
-panel. The agent then reads each image back and redraws it until the image alone proves
-the claim. A text change goes in as a diff instead of an image.
+answer, a Slack or Jira post, or a doc. For a PR, the default image is a screenshot of the
+real app, before and after. The render fails when a label or bar runs off the panel. It
+also fails when the frame holds more than 25 words outside the headline. The agent then
+reads each image back and redraws it until the image alone proves the claim. Text, logs
+and terminal output stay text in the PR body.
 `gh-attach` puts the result in the PR description under `## Evidence`.
 
 ```bash
