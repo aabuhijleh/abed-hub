@@ -114,12 +114,9 @@ export const SPECS: Record<Component, ComponentSpec> = {
     ],
   },
   reports: {
-    summary: "Write a report or a questionnaire to read in the browser",
+    summary: "Write a report to read in the browser",
     packages: [],
-    skills: [
-      { name: "temp-html", repo: HUB, dir: "skills" },
-      { name: "questionnaire-artifact", repo: HUB, dir: "skills" },
-    ],
+    skills: [{ name: "temp-html", repo: HUB, dir: "skills" }],
     tools: [],
   },
 };
