@@ -1,25 +1,26 @@
 ---
 name: temp-html
 description: >-
-  Build a temp HTML report in a neobrutalist style, with a reading-progress rail and
-  click-to-zoom images. Use when the user asks for a temp HTML, a temp document, or a
-  report to read in the browser.
+  Build an HTML report in a neobrutalist style, with a reading-progress rail and
+  click-to-zoom images, published as a Claude Artifact by default. Use when the user asks
+  for a temp HTML, a temp document, or a report to read in the browser.
 license: MIT
 allowed-tools: Bash(cp:*), Bash(grep:*), Bash(git check-ignore:*), Bash(python3 -I -m http.server:*), Bash(playwright-cli:*), Bash(open:*), Bash(xdg-open:*)
 ---
 
 # temp-html
 
-A **report** is one self-contained HTML file built from [`template.html`](template.html). The template is the single source of truth for the look: neobrutalist theme on a white page, a reading rail with a progress meter and a contents list, a lightbox for images, and styled scrollbars. Reuse its classes. Add CSS only for a component it lacks, in the same style: 3px ink borders, hard offset shadows, flat accent fills, uppercase mono labels.
+A **report** is one self-contained HTML file, published as a Claude Artifact unless the user asks for a local file. It is built from [`template.html`](template.html). The template is the single source of truth for the look: neobrutalist theme on a white page, a reading rail with a progress meter and a contents list, a lightbox for images, and styled scrollbars. Reuse its classes. Add CSS only for a component it lacks, in the same style: 3px ink borders, hard offset shadows, flat accent fills, uppercase mono labels.
 
 ## 1. Pick the destination
 
-- **Artifact requested**: write the file in the session scratchpad directory and publish it with the Artifact tool. Write no copy anywhere else. The report stays light on every system theme: when the Artifact page contract asks for dark-mode tokens, define them only under `:root[data-theme="dark"]`, so a reader whose system is dark still gets the white page.
-- **Path named**: write it there.
-- **In the repo**: use a git-ignored scratch folder (`.scratch/`, `scratch/`, `tmp/`, or similar). Confirm with `git check-ignore -q <dir>`. If no ignored folder exists, ask before you create one or edit `.gitignore`.
-- **Otherwise**: write `<os-temp>/<slug>.html`, where `<os-temp>` is `python3 -c 'import tempfile; print(tempfile.gettempdir())'`.
+Take the first rule that matches.
 
-Done when one absolute path is chosen.
+- **Path named**: write it there. The report stays local.
+- **Local file requested** ("a local file", "no artifact", "in the repo"): in the repo, use a git-ignored scratch folder (`.scratch/`, `scratch/`, `tmp/`, or similar). Confirm with `git check-ignore -q <dir>`. If no ignored folder exists, ask before you create one or edit `.gitignore`. Anywhere else, write `<os-temp>/<slug>.html`, where `<os-temp>` is `python3 -c 'import tempfile; print(tempfile.gettempdir())'`.
+- **Artifact** (the default): write the file in the session scratchpad directory, and publish it with the Artifact tools after step 3. Write no copy anywhere else. Read the Artifact page rules before you write, and meet them. The report stays light on every system theme: when the page rules ask for dark-mode tokens, define them only under `:root[data-theme="dark"]`, so a reader whose system is dark still gets the white page. When this session has no Artifact tools, fall back to `<os-temp>/<slug>.html` and say so in the hand-over.
+
+Done when one absolute path is chosen, and you know whether the report is published or local.
 
 ## 2. Write the report
 
@@ -70,5 +71,5 @@ Fix what fails and rerun the pass. Done when both widths pass every check. Then 
 
 ## 4. Hand over
 
+- **Artifact**: publish the verified file, then give the link.
 - **Local**: open the file with `open <path>` (macOS) or `xdg-open <path>` (Linux). Give the absolute path.
-- **Artifact**: give the link.

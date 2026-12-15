@@ -39,7 +39,7 @@ told it is missing chromium.
 | `gh-attach` | Draw an annotated screenshot, diagram, or chart and put it into a PR or issue. Brings `@playwright/cli`, chromium, and the `visuals`, `playwright-cli`, and `pr` skills. |
 | `gh-stack` | Break a change into PRs that build on each other. |
 | `courier` | Move files in and out of Jira issues and Slack threads. |
-| `reports` | Write a report or a questionnaire to read in the browser. Brings the `temp-html` and `questionnaire-artifact` skills. The check in the browser uses `playwright-cli` from `gh-attach`. |
+| `reports` | Write a report to read in the browser, as a Claude Artifact by default. Brings the `temp-html` skill. The check in the browser uses `playwright-cli` from `gh-attach`. |
 
 Name them to skip the prompt. `all` is every component.
 
