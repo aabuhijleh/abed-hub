@@ -59,11 +59,11 @@ describe("lintSkill", () => {
   test("warns near the description limit and fails past it", () => {
     const long = (n: number) =>
       FRONT.replace("Reach Jira and Slack where the MCPs stop.", "x".repeat(n));
-    expect(lintSkill(skill(long(1300))).warnings).toEqual([
-      "description is 1300 chars, near the 1536 limit",
+    expect(lintSkill(skill(long(290))).warnings).toEqual([
+      "description is 290 chars, near the 300 limit",
     ]);
-    expect(lintSkill(skill(long(1600))).errors).toEqual([
-      "description is 1600 chars, over the 1536 limit",
+    expect(lintSkill(skill(long(310))).errors).toEqual([
+      "description is 310 chars, over the 300 limit",
     ]);
   });
 

@@ -1,18 +1,16 @@
 # abed-hub agent instructions
 
 Agent skills in `skills/`, and the bun CLIs they drive in `packages/`. Layout, releases and
-commit format are in [CONTRIBUTING.md](CONTRIBUTING.md). `CLAUDE.md` is a symlink to this
-file.
+commit format are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Keep it generic
 
 Everything here is public and personal. Examples use placeholder names (`acme`,
 `ABC-123`, `owner/repo`) and never an employer, team, customer, or internal host.
 
-## Before you finish
+## Tests
 
-Run `bun run verify`, which CI also runs. Code changes get a test next to the module they
-change (`*.test.ts`).
+A code change gets a test next to the module it changes (`*.test.ts`).
 
 ## Writing
 
@@ -20,7 +18,7 @@ change (`*.test.ts`).
 - READMEs, CONTRIBUTING, and PR bodies: write them in ASD-STE100 Simplified Technical
   English. PR bodies follow [the template](.github/pull_request_template.md).
 - A skill's frontmatter and links follow the rules in
-  [`scripts/lib/skills.ts`](scripts/lib/skills.ts), which `verify` checks.
+  [`scripts/lib/skills.ts`](scripts/lib/skills.ts).
 - Third-party skills (`playwright-cli`, `pr`) are installed as upstream ships them, never
   edited. A skill this repo needs changed gets copied into `skills/`, with the upstream
   named in `metadata.credits` and a `CREDITS.md` that

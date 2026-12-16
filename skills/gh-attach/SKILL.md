@@ -1,10 +1,9 @@
 ---
 name: gh-attach
 description: >-
-  Upload a frame the `visuals` skill rendered, or a video, to a GitHub pull request or
-  issue with `gh --attach`, in the description or as a comment. Use for "attach this image
-  to the PR", "put this file in the issue", "put the image under Evidence in the open PR".
-  A raw screenshot goes through `visuals` first.
+  Upload a frame the `visuals` skill rendered, or a video, to a GitHub PR or issue with
+  `gh --attach`, in the description or as a comment. Use for "attach this image to the PR",
+  "put the image under Evidence". A raw screenshot goes through `visuals` first.
 license: MIT
 allowed-tools: Glob, Bash(gh pr view:*), Bash(gh pr edit:*), Bash(gh pr comment:*), Bash(gh pr create:*), Bash(gh issue view:*), Bash(gh issue edit:*), Bash(gh issue comment:*), Bash(gh issue create:*), Bash(grep:*), Bash(awk:*)
 ---

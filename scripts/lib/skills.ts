@@ -4,8 +4,9 @@ import {
 } from "../../packages/abed-hub/src/lib/frontmatter";
 
 /** The authoring rules for `skills/<name>/SKILL.md`; bad YAML silently hides a skill. */
-const DESCRIPTION_LIMIT = 1536;
-const DESCRIPTION_WARN = 1200;
+/** Every session lists every installed description on every turn. */
+const DESCRIPTION_LIMIT = 300;
+const DESCRIPTION_WARN = 280;
 const BODY_LIMIT = 500;
 const BODY_WARN = 250;
 const REQUIRED = ["license", "allowed-tools"];
