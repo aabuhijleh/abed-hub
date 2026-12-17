@@ -57,11 +57,19 @@ with only the branch different. Drive both with one script.
 
    A zoom magnifies: `render.js` fails one shown under 1.5x the context's scale.
 
-The change itself is the evidence, so it stays in plain view. A pair carries no rings by
-default: the context crop and the zoom do the pointing, and the labels sit beside, in the
-margin. When a busy view still needs a ring, ring the box `change-box.sh` printed, from
-outside with a gap, in ink, never over the changed pixels, and never in a colour the change
-itself uses (a red dashed outline gets an ink ring). The pair gets no dim.
+The change itself is the evidence, so it stays in plain view: no dim, no ring on it. Point at it
+with a thin hand-drawn arrow from blank space, on both sides, at the box `change-box.sh` printed
+(in the image's own pixels). `render.js` draws the arrow, stops its tip a few pixels short of the
+box, and keeps its label inside the image:
+
+```html
+<div class="point"><img src="after.png" alt="..."><i data-box="1443 833 120 44" data-from="right">Overdue</i></div>
+```
+
+`data-from` (`left`, `right`, `top`, `bottom`) picks the side the arrow comes from; leave it out
+and the arrow comes from the side with the most room. The label is one to three words, or empty
+for a bare arrow. `render.js` fails a label that covers its box or leaves the image, and a box
+over 35% of the image. Prefer a wide crop with arrows to a tight crop with rings.
 
 ## Crop
 

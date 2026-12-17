@@ -182,6 +182,48 @@ h1 mark {
   font-weight: 700;
 }
 
+/* point: a thin hand-drawn arrow from blank space to the changed box; render.js draws it */
+.point {
+  position: relative;
+  outline: 1px solid rgb(17 17 17 / 0.2);
+}
+.point > img {
+  display: block;
+  width: 100%;
+}
+.point > svg.arrows {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.point > svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.point > svg path.halo {
+  stroke: #fff;
+  stroke-width: 6;
+  opacity: 0.85;
+}
+.point > svg path.ink {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+.point > i[data-box] {
+  position: absolute;
+  font:
+    italic 700 15px / 1.2 "Space Grotesk",
+    sans-serif;
+  color: var(--ink);
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 3px #fff;
+}
+
 /* lanes: flow, states, where data lives */
 .lane {
   display: flex;

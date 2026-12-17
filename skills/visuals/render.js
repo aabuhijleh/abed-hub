@@ -259,6 +259,127 @@ window.rendered = (async () => {
     });
   }
 
+  // A pointer: a thin hand-drawn arrow from the margin to the changed box, never over it.
+  // `<div class="point"><img ...><i data-box="x y w h">Label</i></div>`, the box in the image's own
+  // pixels as change-box.sh prints it. data-from (left, right, top, bottom) picks the side the arrow
+  // comes from; without it, the side with the most room.
+  function drawPointers() {
+    const NS = "http://www.w3.org/2000/svg";
+    const found = [];
+    for (const point of document.querySelectorAll(".point")) {
+      const img = point.querySelector(":scope > img");
+      if (!img?.naturalWidth) continue;
+      const k = img.width / img.naturalWidth;
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "arrows");
+      svg.setAttribute("width", img.width);
+      svg.setAttribute("height", img.height);
+      point.append(svg);
+      for (const note of point.querySelectorAll(":scope > i[data-box]")) {
+        const [bx, by, bw, bh] = note.dataset.box
+          .trim()
+          .split(/\s+/)
+          .map((n) => Number(n) * k);
+        const room = {
+          left: bx,
+          right: img.width - bx - bw,
+          top: by,
+          bottom: img.height - by - bh,
+        };
+        const from =
+          note.dataset.from ??
+          Object.entries(room).sort((a, b) => b[1] - a[1])[0][0];
+        const gap = 7;
+        const reach = Math.min(Math.max(room[from] - 40, 36), 110);
+        const cx = bx + bw / 2;
+        const cy = by + bh / 2;
+        const tip = {
+          left: [bx - gap, cy],
+          right: [bx + bw + gap, cy],
+          top: [cx, by - gap],
+          bottom: [cx, by + bh + gap],
+        }[from];
+        const tail = {
+          left: [tip[0] - reach, tip[1] - reach * 0.45],
+          right: [tip[0] + reach, tip[1] - reach * 0.45],
+          top: [tip[0] - reach * 0.45, tip[1] - reach],
+          bottom: [tip[0] - reach * 0.45, tip[1] + reach],
+        }[from];
+        const [dx, dy] = [tip[0] - tail[0], tip[1] - tail[1]];
+        const len = Math.hypot(dx, dy);
+        const bend = 0.22 * len;
+        const c1 = [
+          tail[0] + dx * 0.3 - (dy / len) * bend,
+          tail[1] + dy * 0.3 + (dx / len) * bend,
+        ];
+        const c2 = [
+          tail[0] + dx * 0.75 - (dy / len) * bend * 0.4,
+          tail[1] + dy * 0.75 + (dx / len) * bend * 0.4,
+        ];
+        const angle = Math.atan2(tip[1] - c2[1], tip[0] - c2[0]);
+        const head = (turn) => [
+          tip[0] - 11 * Math.cos(angle + turn),
+          tip[1] - 11 * Math.sin(angle + turn),
+        ];
+        const [h1, h2] = [head(0.5), head(-0.42)];
+        const d = `M${tail} C${c1} ${c2} ${tip}` + ` M${h1} L${tip} L${h2}`;
+        for (const cls of ["halo", "ink"]) {
+          const path = document.createElementNS(NS, "path");
+          path.setAttribute("d", d.replaceAll(",", " "));
+          path.setAttribute("class", cls);
+          svg.append(path);
+        }
+        note.classList.add(`from-${from}`);
+        const side = from === "left" || from === "right";
+        const w = note.offsetWidth;
+        const h = note.offsetHeight;
+        let left = side
+          ? tail[0] - w / 2
+          : from === "top" || from === "bottom"
+            ? tail[0] - w - 6
+            : tail[0];
+        let top = side ? tail[1] - h - 4 : tail[1] - h / 2;
+        if (!side && left < 0) left = tail[0] + 6;
+        left = Math.min(Math.max(left, 2), img.width - w - 2);
+        top = Math.min(Math.max(top, 2), img.height - h - 2);
+        note.style.left = `${left}px`;
+        note.style.top = `${top}px`;
+        const box = {
+          left: bx - 3,
+          top: by - 3,
+          right: bx + bw + 3,
+          bottom: by + bh + 3,
+        };
+        const at = point.getBoundingClientRect();
+        const r = note.getBoundingClientRect();
+        const label = {
+          left: r.left - at.left,
+          top: r.top - at.top,
+          right: r.right - at.left,
+          bottom: r.bottom - at.top,
+        };
+        const hits = (a) =>
+          a.left < box.right &&
+          a.right > box.left &&
+          a.top < box.bottom &&
+          a.bottom > box.top;
+        const name = `"${note.textContent.trim() || "an arrow"}"`;
+        if (note.textContent.trim() && hits(label))
+          found.push(`${name} covers the box it points at`);
+        if (
+          label.left < 0 ||
+          label.top < 0 ||
+          label.right > img.width ||
+          label.bottom > img.height
+        )
+          found.push(`${name} runs off its image`);
+        if (bw * bh > img.width * img.height * 0.35)
+          found.push(`${name} points at a box over 35% of its image`);
+      }
+    }
+    return found;
+  }
+
   dimPins();
   await Promise.all([
     diagrams.length && drawDiagrams(),
@@ -274,6 +395,11 @@ window.rendered = (async () => {
   if (wide.length)
     throw new Error(
       `${wide.join("; ")}. Ring only the changed box that change-box.sh prints, or show the change in a .zoom crop.`,
+    );
+  const pointed = drawPointers();
+  if (pointed.length)
+    throw new Error(
+      `${pointed.join("; ")}. Point from the side with blank space (data-from), shorten the label, or crop wider.`,
     );
   const flat = flatZooms();
   if (flat.length)
