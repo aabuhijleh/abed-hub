@@ -164,6 +164,75 @@ h1 mark {
   outline: 1px solid rgb(17 17 17 / 0.2);
   background: #fff;
 }
+/* zoom: the changed box cropped from the same shot at full resolution, under the context crop */
+.zoom {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.zoom > img {
+  display: block;
+  max-width: 100%;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: #fff;
+}
+.zoom > span {
+  font-weight: 700;
+}
+
+/* point: a thin hand-drawn arrow from blank space to the changed box; render.js draws it */
+.point {
+  position: relative;
+  outline: 1px solid rgb(17 17 17 / 0.2);
+}
+.point > img {
+  display: block;
+  width: 100%;
+}
+.point > svg.arrows {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.point > svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the arrow takes its side's colour, deeper than the tag so it reads on a white page */
+.point {
+  --arrow: #e6007a;
+}
+.before .point {
+  --arrow: #f0157a;
+}
+.after .point {
+  --arrow: #0a6cff;
+}
+.point > svg path.halo {
+  stroke: #fff;
+  stroke-width: 7;
+  opacity: 0.9;
+}
+.point > svg path.ink {
+  stroke: var(--arrow);
+  stroke-width: 3;
+}
+.point > i[data-box] {
+  position: absolute;
+  font:
+    italic 700 16px / 1.2 "Space Grotesk",
+    sans-serif;
+  color: var(--arrow);
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 3px #fff;
+}
 
 /* lanes: flow, states, where data lives */
 .lane {
