@@ -37,7 +37,7 @@ with only the branch different. Drive both with one script.
 
 1. **Shoot the whole viewport** on each side, before then after, with the same steps.
 2. **Measure** what changed: `bash <skill-dir>/change-box.sh before.png after.png` prints one
-   box per changed region, in pixels and percent. Exit 3 means over 25% of the shot differs:
+   box per changed region, in pixels and percent. Exit 3 means over 10% of the pixels differ:
    the scroll, selection or data moved. Match them and shoot again until the boxes hold only
    the change. Exit 1 means the shots match: the after state is not reached yet.
    With several boxes it also prints the one box that holds them all: start the crop from it.

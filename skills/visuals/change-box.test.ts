@@ -69,7 +69,28 @@ withMagick("exits 3 when most of the shot differs, as after a scroll", () => {
   const after = png("after.png", "0,0 399,200");
   const { code, err } = changeBox(before, after);
   expect(code).toBe(3);
-  expect(err).toContain("over 25%");
+  expect(err).toContain("of the pixels differ");
+});
+
+withMagick("passes an outline drawn around a large element", () => {
+  const before = png("before.png");
+  const after = path.join(dir, "outline.png");
+  Bun.spawnSync([
+    "magick",
+    "-size",
+    "400x300",
+    "xc:white",
+    "-fill",
+    "none",
+    "-stroke",
+    "black",
+    "-draw",
+    "rectangle 10,10 390,290",
+    after,
+  ]);
+  const { code, out } = changeBox(before, after);
+  expect(code).toBe(0);
+  expect(out).not.toBe("");
 });
 
 withMagick("exits 2 when the shots differ in size", () => {

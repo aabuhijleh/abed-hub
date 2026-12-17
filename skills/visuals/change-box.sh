@@ -3,7 +3,7 @@
 # Prints one line per region that differs between two screenshots of the same viewport:
 #   x y w h  x% y% w% h%
 # Exit 0: regions printed. Exit 1: the shots match. Exit 2: bad input.
-# Exit 3: the regions cover more than 25% of the shot, so the state differs beyond the change.
+# Exit 3: over 10% of the pixels differ, so the scroll or state differs beyond the change.
 set -euo pipefail
 
 command -v magick >/dev/null || {
@@ -25,9 +25,14 @@ if [[ $size_before != "$size_after" ]]; then
 fi
 read -r width height <<<"$size_before"
 
+mask=$(mktemp "${TMPDIR:-/tmp}/change-box.XXXXXX")
+trap 'rm -f "$mask"' EXIT
+magick "$before" "$after" -background white -alpha remove -alpha off -compose difference -composite \
+  -colorspace gray -threshold 8% "png:$mask"
+changed=$(magick "png:$mask" -format '%[fx:round(mean*1000)]' info:)
+
 regions=$(
-  magick "$before" "$after" -background white -alpha remove -alpha off -compose difference -composite -colorspace gray \
-    -threshold 8% -morphology Dilate Square:12 \
+  magick "png:$mask" -morphology Dilate Square:12 \
     -define connected-components:verbose=true \
     -define connected-components:area-threshold=200 \
     -connected-components 8 null: 2>&1 |
@@ -39,11 +44,11 @@ if [[ -z $regions ]]; then
   exit 1
 fi
 
-area=0 count=0 x0=$width y0=$height x1=0 y1=0
+count=0 x0=$width y0=$height x1=0 y1=0
 while IFS= read -r box; do
   [[ $box =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || continue
   w=${BASH_REMATCH[1]} h=${BASH_REMATCH[2]} x=${BASH_REMATCH[3]} y=${BASH_REMATCH[4]}
-  area=$((area + w * h)) count=$((count + 1))
+  count=$((count + 1))
   ((x < x0)) && x0=$x
   ((y < y0)) && y0=$y
   ((x + w > x1)) && x1=$((x + w))
@@ -59,7 +64,7 @@ if ((count > 8)); then
   echo "$count separate regions: the change moved other content (a column widened, a row shifted). Prove the move or crop to the cause." >&2
 fi
 
-if ((area * 4 > width * height)); then
-  echo "the changed regions cover over 25% of the shot: scroll, selection, hover or data differ between before and after. Match them and shoot again, or crop to the region and name the move." >&2
+if ((changed > 100)); then
+  echo "$((changed / 10))% of the pixels differ: scroll, selection, hover or data differ between before and after. Match them and shoot again, or crop to the region and name the move." >&2
   exit 3
 fi
