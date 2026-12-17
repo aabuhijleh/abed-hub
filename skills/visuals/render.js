@@ -214,9 +214,11 @@ window.rendered = (async () => {
     return found;
   }
 
-  // One shared dim per pin, so a second ring doesn't darken the first.
+  // One shared dim per pin, so a second ring doesn't darken the first. A before/after pair gets
+  // no dim: rings of different sizes would shade the same unchanged pixels differently per side.
   function dimPins() {
     for (const pin of document.querySelectorAll(".pin")) {
+      if (pin.closest(".side")) continue;
       const holes = [...pin.querySelectorAll(":scope > b")].map((b) => {
         const v = (name) => b.style.getPropertyValue(name);
         const [l, t] = [v("--x"), v("--y")];
@@ -231,6 +233,32 @@ window.rendered = (async () => {
     }
   }
 
+  // A ring over most of its image marks nothing, and on a change it hides the change itself.
+  function wideRings() {
+    return [...document.querySelectorAll(".pin > b")].flatMap((b) => {
+      const ring = b.getBoundingClientRect();
+      const image = b.parentElement.getBoundingClientRect();
+      const share = (ring.width * ring.height) / (image.width * image.height);
+      if (share <= 0.35) return [];
+      const label = b.textContent.trim() || "a ring";
+      return `"${label}" covers ${Math.round(share * 100)}% of its image`;
+    });
+  }
+
+  // A zoom magnifies: its crop shows at 1.5x or more the scale of the shot beside it.
+  function flatZooms() {
+    return [...document.querySelectorAll(".zoom > img")].flatMap((img) => {
+      const shot = img
+        .closest(".side, .panel")
+        ?.querySelector("img.shot, .pin > img");
+      if (!shot?.naturalWidth || !img.naturalWidth) return [];
+      const ratio =
+        img.width / img.naturalWidth / (shot.width / shot.naturalWidth);
+      if (ratio >= 1.5) return [];
+      return `a .zoom shows its crop at ${ratio.toFixed(1)}x the shot's scale`;
+    });
+  }
+
   dimPins();
   await Promise.all([
     diagrams.length && drawDiagrams(),
@@ -241,6 +269,16 @@ window.rendered = (async () => {
   if (misfits.length)
     throw new Error(
       `${misfits.join("; ")}. Shorten the labels, show fewer cards or bars, or switch shape.`,
+    );
+  const wide = wideRings();
+  if (wide.length)
+    throw new Error(
+      `${wide.join("; ")}. Ring only the changed box that change-box.sh prints, or show the change in a .zoom crop.`,
+    );
+  const flat = flatZooms();
+  if (flat.length)
+    throw new Error(
+      `${flat.join("; ")}, over 1.5x is needed. Crop the zoom tighter, or drop it when the shot already shows the change.`,
     );
   const skewed = offCentre();
   if (skewed.length) throw new Error(`${skewed.join("; ")}.`);

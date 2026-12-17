@@ -19,8 +19,7 @@ The `eval` must print the URL you opened. When it prints a sign-in page, sign th
 the way the app documents (a saved login state loads with `playwright-cli -s=shots
 state-load <file>`), then open the URL again. Then drive the app to the state the claim is
 about; call the Skill tool with `playwright-cli` for the commands. For a before/after pair,
-shoot the same selector, viewport and theme twice: before on the base branch first, then
-after on the PR's branch, as SKILL.md step 3 says.
+follow [A change pair](#a-change-pair).
 
 A change's before and after are shots of the real app: when it is not running, start its
 dev server. A finding or an explainer about a state the app can't reach may use a page of
@@ -31,27 +30,57 @@ cd /tmp/visuals/<slug> && python3 -m http.server 8765   # run in the background
 playwright-cli -s=shots open --config=/tmp/shots.config.json http://localhost:8765/mock.html
 ```
 
+## A change pair
+
+Before and after are two shots of one scene: same viewport, scroll, selection, hover and data,
+with only the branch different. Drive both with one script.
+
+1. **Shoot the whole viewport** on each side, before then after, with the same steps.
+2. **Measure** what changed: `bash <skill-dir>/change-box.sh before.png after.png` prints one
+   box per changed region, in pixels and percent. Exit 3 means over 25% of the shot differs:
+   the scroll, selection or data moved. Match them and shoot again until the boxes hold only
+   the change. Exit 1 means the shots match: the after state is not reached yet.
+3. **Crop for context**: one crop box, the same on both sides, that holds every changed box
+   plus the screen's own landmark (the dialog title, the page header, the panel name), so a
+   stranger names the screen from the image. Crop edges fall between elements, never through
+   a row or a word. `magick <side>.png -crop WxH+X+Y +repage <side>-crop.png`.
+4. **Zoom** only when a changed box shows under about 12px tall at the frame's width (948px
+   for a stacked pair, half that for `.pair`). Crop that box with 40px of margin from the same
+   full shot, at full resolution, into a `.zoom` under the context crop, on both sides:
+
+   ```html
+   <div class="zoom"><img src="after-chip.png" style="width:320px" alt=""><span>Assumed zero chip</span></div>
+   ```
+
+   A zoom magnifies: `render.js` fails one shown under 1.5x the context's scale.
+
+The change itself is the evidence, so it stays in plain view. A pair carries no rings by
+default: the context crop and the zoom do the pointing, and the labels sit beside, in the
+margin. When a busy view still needs a ring, ring the box `change-box.sh` printed, from
+outside with a gap, in ink, never over the changed pixels, and never in a colour the change
+itself uses (a red dashed outline gets an ink ring). The pair gets no dim.
+
 ## Crop
 
-Crop to the smallest element that holds the claim and names it: the row when the claim
-names a record ("ABC-120 now waits for payment"), the cell when the row is already clear.
-When that crop holds only the claim, shoot it plain:
+Outside a change pair, crop to the smallest region that holds the claim and names it: the
+record's row with its column headers, the panel with its title. When that crop holds only
+the claim, shoot it plain:
 
 ```bash
-playwright-cli -s=shots screenshot "<selector>" --hires --filename=/tmp/visuals/<slug>/after.png
+playwright-cli -s=shots screenshot "<selector>" --hires --filename=/tmp/visuals/<slug>/shot.png
 ```
 
 ## Ring
 
-When the claim sits in a larger view the reader needs, ring it with
-[`highlight.js`](highlight.js) from this skill's folder. It rings the element, darkens the
+For a finding or an explainer, when the claim sits in a larger view the reader needs, ring it
+with [`highlight.js`](highlight.js) from this skill's folder. It rings the element, darkens the
 rest, and hangs a label under the ring's bottom-right corner, or over it at the bottom of
-the viewport. Set `BEFORE` to `true` for a before shot, which rings in pink:
+the viewport. Set `BEFORE` to `true` for a ring in pink:
 
 ```bash
 sed -e 's/LABEL/Declined, now waits for payment/' -e 's/BEFORE/false/' -e 's/EMPTY//' -e 's/ADD/false/' <skill-dir>/highlight.js > /tmp/highlight.js
 playwright-cli -s=shots eval "$(cat /tmp/highlight.js)" "<selector>"
-playwright-cli -s=shots screenshot "#shot-region" --hires --filename=/tmp/visuals/<slug>/after.png
+playwright-cli -s=shots screenshot "#shot-region" --hires --filename=/tmp/visuals/<slug>/shot.png
 ```
 
 Ring every part of the claim. When a click in one place changes another, ring the figure
@@ -59,9 +88,9 @@ clicked and the row it selects. Ring the first part with `ADD` set to `false`, w
 older rings, and each further part with `ADD` set to `true`. The rings share one dim, and
 the region grows to hold them all, so take the screenshot once, after the last ring.
 
-When the claim is that something no longer appears, the after shot rings an empty slot
-where it was. Set `EMPTY` to a few words for it ("Not created") and point `<selector>` at
-the element now in its place.
+When the claim is that something no longer appears, ring an empty slot where it was. Set
+`EMPTY` to a few words for it ("Not created") and point `<selector>` at the element now in
+its place.
 
 `<selector>` is a snapshot ref (`e12`, or `f1e57` inside an iframe) or a selector that
 matches one element (`table tr:nth-child(3)`). An element in a same-origin iframe rings
@@ -71,7 +100,8 @@ the old DOM.
 
 ## Pin: an image you already have
 
-An image the user sent goes back with the point ringed. Put it in a `.pin` and place a
+Only for an image the user sent, which goes back with the point ringed; your own shots take
+a change pair or a ring from the DOM. Put it in a `.pin` and place a
 `<b>` ring on each part of the claim, with `--x --y --w --h` in percent of the image. The label hangs under the ring;
 `class="up"` hangs it above, `class="right"` beside it:
 
@@ -93,8 +123,8 @@ percentages. The first render is usually a few percent off, so nudge and render 
 </div>
 ```
 
-For a change, one `.side before` and one `.side after`, each with its `.tag` and `img`.
-Use `class="panel pair"` for two crops narrower than they are wide.
+For a change, one `.side before` and one `.side after`, each with its `.tag`, the context
+crop and any `.zoom`. Use `class="panel pair"` for two crops narrower than they are wide.
 
 ## The product's icons
 

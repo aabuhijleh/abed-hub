@@ -164,6 +164,23 @@ h1 mark {
   outline: 1px solid rgb(17 17 17 / 0.2);
   background: #fff;
 }
+/* zoom: the changed box cropped from the same shot at full resolution, under the context crop */
+.zoom {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.zoom > img {
+  display: block;
+  max-width: 100%;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: #fff;
+}
+.zoom > span {
+  font-weight: 700;
+}
 
 /* lanes: flow, states, where data lives */
 .lane {

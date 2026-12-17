@@ -5,7 +5,7 @@ description: >-
   diagram, or a chart. Use when a visible PR change needs its before/after, a finding needs its
   cause shown, a system or flow needs explaining, or a result is in numbers.
 license: MIT
-allowed-tools: Bash(playwright-cli:*), Bash(gh-attach shot:*), Bash(printf:*), Bash(cat:*), Bash(cp:*), Bash(sed:*), Bash(mkdir:*), Bash(python3 -m http.server:*), Bash(magick identify:*), Bash(gh pr view:*), Bash(git fetch:*), Bash(git worktree:*)
+allowed-tools: Bash(playwright-cli:*), Bash(gh-attach shot:*), Bash(printf:*), Bash(cat:*), Bash(cp:*), Bash(sed:*), Bash(mkdir:*), Bash(python3 -m http.server:*), Bash(magick:*), Bash(gh pr view:*), Bash(git fetch:*), Bash(git worktree:*)
 ---
 
 # Visuals
@@ -44,7 +44,7 @@ Done when every field is filled and every value in Data names its source.
 ## 2. Pick the shape
 
 A change the user can see is proven by **screenshots of the real app**: a before and an
-after, cropped to the change, as [screenshots.md](screenshots.md) shows. That is the default
+after of one scene, cropped for context, as [screenshots.md](screenshots.md#a-change-pair) shows. That is the default
 subject, and this skill only crops and rings it. Everything else a PR proves stays text in
 the PR body: a ```` ```diff ```` block for docs, copy or config, and command output, logs,
 test runs and case tables as text. A dependency bump and a rename get nothing. The other
@@ -52,7 +52,8 @@ shapes serve a finding, an explainer or a result.
 
 | The claim is about…                        | Shape                       | In                               |
 | ------------------------------------------ | --------------------------- | -------------------------------- |
-| how the UI looks or changed                | screenshot, ringed if busy  | [screenshots.md](screenshots.md) |
+| how the UI changed                         | change pair                 | [screenshots.md](screenshots.md) |
+| how the UI looks                           | screenshot, ringed if busy  | [screenshots.md](screenshots.md) |
 | an image the user sent                     | pin                         | [screenshots.md](screenshots.md) |
 | a state or step sequence                   | flow                        | [diagrams.md](diagrams.md)       |
 | a decision, a loop, a branch               | branching flow              | [diagrams.md](diagrams.md)       |
@@ -166,6 +167,9 @@ these hold:
   UI's word: swap a code term for it, and add no line to define it. Each stat card holds
   one value under a one-line label. Every UI state it names shows the product's icon, or
   an emoji when the product has none.
+- **Shows the change, for a change pair:** a stranger names the screen from the crop.
+  Outside the boxes `change-box.sh` printed, before and after match. Every changed box is
+  visible at display size, in the crop or a `.zoom`, and no mark or label lies on it.
 - **Reads at a glance:** the text budget from step 3 holds. `render.js` enforces a ceiling
   on it: the render fails when the frame holds more than 25 words outside the `h1`, Mermaid
   and Vega-Lite, or one element holds more than 8, and the error names the element. Cut
