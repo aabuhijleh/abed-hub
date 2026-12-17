@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 const script = path.join(import.meta.dir, "change-box.sh");
+const withMagick = test.skipIf(Bun.which("magick") === null);
 
 let dir: string;
 
@@ -34,7 +35,7 @@ function changeBox(before: string, after: string) {
   };
 }
 
-test("prints the box of a small change in pixels and percent", () => {
+withMagick("prints the box of a small change in pixels and percent", () => {
   const before = png("before.png");
   const after = png("after.png", "100,100 140,120");
   const { code, out } = changeBox(before, after);
@@ -47,7 +48,7 @@ test("prints the box of a small change in pixels and percent", () => {
   expect(out).toContain("%");
 });
 
-test("prints one line per separate change", () => {
+withMagick("prints one line per separate change", () => {
   const before = png("before.png");
   const after = png("after.png", "20,20 40,40", "300,200 340,230");
   const { code, out } = changeBox(before, after);
@@ -55,7 +56,7 @@ test("prints one line per separate change", () => {
   expect(out.split("\n")).toHaveLength(2);
 });
 
-test("exits 1 when the shots match", () => {
+withMagick("exits 1 when the shots match", () => {
   const before = png("before.png", "20,20 40,40");
   const after = png("after.png", "20,20 40,40");
   const { code, err } = changeBox(before, after);
@@ -63,7 +64,7 @@ test("exits 1 when the shots match", () => {
   expect(err).toContain("nothing changed");
 });
 
-test("exits 3 when most of the shot differs, as after a scroll", () => {
+withMagick("exits 3 when most of the shot differs, as after a scroll", () => {
   const before = png("before.png");
   const after = png("after.png", "0,0 399,200");
   const { code, err } = changeBox(before, after);
@@ -71,7 +72,7 @@ test("exits 3 when most of the shot differs, as after a scroll", () => {
   expect(err).toContain("over 25%");
 });
 
-test("exits 2 when the shots differ in size", () => {
+withMagick("exits 2 when the shots differ in size", () => {
   const before = png("before.png");
   const small = path.join(dir, "small.png");
   Bun.spawnSync(["magick", "-size", "200x100", "xc:white", small]);
