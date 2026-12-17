@@ -40,6 +40,9 @@ with only the branch different. Drive both with one script.
    box per changed region, in pixels and percent. Exit 3 means over 25% of the shot differs:
    the scroll, selection or data moved. Match them and shoot again until the boxes hold only
    the change. Exit 1 means the shots match: the after state is not reached yet.
+   With several boxes it also prints the one box that holds them all: start the crop from it.
+   Over 8 boxes means the change moved other content, such as a widened column: show that move,
+   or crop to the cause. A blinking text caret is a change too, so blur the focused field first.
 3. **Crop for context**: one crop box, the same on both sides, that holds every changed box
    plus the screen's own landmark (the dialog title, the page header, the panel name), so a
    stranger names the screen from the image. Crop edges fall between elements, never through

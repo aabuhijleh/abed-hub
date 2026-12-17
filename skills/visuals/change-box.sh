@@ -6,6 +6,11 @@
 # Exit 3: the regions cover more than 25% of the shot, so the state differs beyond the change.
 set -euo pipefail
 
+command -v magick >/dev/null || {
+  echo "change-box.sh needs ImageMagick 7 (the magick command): brew install imagemagick, or the ImageMagick 7 AppImage on Linux" >&2
+  exit 2
+}
+
 before=${1:?usage: change-box.sh <before.png> <after.png>}
 after=${2:?usage: change-box.sh <before.png> <after.png>}
 for file in "$before" "$after"; do
@@ -21,7 +26,7 @@ fi
 read -r width height <<<"$size_before"
 
 regions=$(
-  magick "$before" "$after" -compose difference -composite -colorspace gray \
+  magick "$before" "$after" -background white -alpha remove -alpha off -compose difference -composite -colorspace gray \
     -threshold 8% -morphology Dilate Square:12 \
     -define connected-components:verbose=true \
     -define connected-components:area-threshold=200 \
@@ -34,14 +39,25 @@ if [[ -z $regions ]]; then
   exit 1
 fi
 
-area=0
+area=0 count=0 x0=$width y0=$height x1=0 y1=0
 while IFS= read -r box; do
   [[ $box =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || continue
   w=${BASH_REMATCH[1]} h=${BASH_REMATCH[2]} x=${BASH_REMATCH[3]} y=${BASH_REMATCH[4]}
-  area=$((area + w * h))
+  area=$((area + w * h)) count=$((count + 1))
+  ((x < x0)) && x0=$x
+  ((y < y0)) && y0=$y
+  ((x + w > x1)) && x1=$((x + w))
+  ((y + h > y1)) && y1=$((y + h))
   awk -v x="$x" -v y="$y" -v w="$w" -v h="$h" -v W="$width" -v H="$height" \
     'BEGIN { printf "%d %d %d %d  %.1f%% %.1f%% %.1f%% %.1f%%\n", x, y, w, h, 100*x/W, 100*y/H, 100*w/W, 100*h/H }'
 done <<<"$regions"
+
+if ((count > 1)); then
+  echo "all $count regions fit in: $x0 $y0 $((x1 - x0)) $((y1 - y0))" >&2
+fi
+if ((count > 8)); then
+  echo "$count separate regions: the change moved other content (a column widened, a row shifted). Prove the move or crop to the cause." >&2
+fi
 
 if ((area * 4 > width * height)); then
   echo "the changed regions cover over 25% of the shot: scroll, selection, hover or data differ between before and after. Match them and shoot again, or crop to the region and name the move." >&2

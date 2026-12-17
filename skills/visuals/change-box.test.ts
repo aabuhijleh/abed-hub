@@ -80,3 +80,48 @@ withMagick("exits 2 when the shots differ in size", () => {
   expect(code).toBe(2);
   expect(err).toContain("same viewport");
 });
+
+withMagick("names the box that holds every changed region", () => {
+  const before = png("before.png");
+  const after = png("after.png", "20,20 40,40", "300,200 340,230");
+  const { err } = changeBox(before, after);
+  const box = /fit in: (\d+) (\d+) (\d+) (\d+)/.exec(err)?.slice(1).map(Number);
+  expect(box).toBeDefined();
+  const [x, y, w, h] = box as number[];
+  expect(x).toBeLessThanOrEqual(20);
+  expect(y).toBeLessThanOrEqual(20);
+  expect(x + w).toBeGreaterThanOrEqual(340);
+  expect(y + h).toBeGreaterThanOrEqual(230);
+});
+
+withMagick(
+  "warns when many small regions moved, as after a column widened",
+  () => {
+    const cells = (shift: number) =>
+      Array.from({ length: 12 }, (_, i) => {
+        const x = 10 + (i % 4) * 95 + shift;
+        const y = 10 + Math.floor(i / 4) * 95;
+        return `${x},${y} ${x + 20},${y + 10}`;
+      });
+    const before = png("before.png", ...cells(0));
+    const after = png("after.png", ...cells(4));
+    const { code, err } = changeBox(before, after);
+    expect(code).toBe(0);
+    expect(err).toContain("moved other content");
+  },
+);
+
+withMagick("ignores a transparent background", () => {
+  const before = path.join(dir, "clear.png");
+  Bun.spawnSync(["magick", "-size", "400x300", "xc:none", before]);
+  const after = png("after.png");
+  expect(changeBox(before, after).code).toBe(1);
+});
+
+test("names ImageMagick 7 when magick is missing", () => {
+  const run = Bun.spawnSync(["/bin/bash", script, "a.png", "b.png"], {
+    env: { PATH: "/usr/bin:/bin" },
+  });
+  expect(run.exitCode).toBe(2);
+  expect(run.stderr.toString()).toContain("ImageMagick 7");
+});
