@@ -202,21 +202,31 @@ h1 mark {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* the arrow takes its side's colour, deeper than the tag so it reads on a white page */
+.point {
+  --arrow: #e6007a;
+}
+.before .point {
+  --arrow: #f0157a;
+}
+.after .point {
+  --arrow: #0a6cff;
+}
 .point > svg path.halo {
   stroke: #fff;
-  stroke-width: 6;
-  opacity: 0.85;
+  stroke-width: 7;
+  opacity: 0.9;
 }
 .point > svg path.ink {
-  stroke: var(--ink);
-  stroke-width: 2.2;
+  stroke: var(--arrow);
+  stroke-width: 3;
 }
 .point > i[data-box] {
   position: absolute;
   font:
-    italic 700 15px / 1.2 "Space Grotesk",
+    italic 700 16px / 1.2 "Space Grotesk",
     sans-serif;
-  color: var(--ink);
+  color: var(--arrow);
   white-space: nowrap;
   text-shadow:
     0 0 3px #fff,
