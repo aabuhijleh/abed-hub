@@ -5,6 +5,7 @@ description: >-
   click-to-zoom images, published as a Claude Artifact by default. Use when the user asks
   for a temp HTML, a temp document, or a report to read in the browser.
 license: MIT
+disable-model-invocation: true
 allowed-tools: Bash(cp:*), Bash(grep:*), Bash(git check-ignore:*), Bash(python3 -I -m http.server:*), Bash(playwright-cli:*), Bash(open:*), Bash(xdg-open:*)
 ---
 
